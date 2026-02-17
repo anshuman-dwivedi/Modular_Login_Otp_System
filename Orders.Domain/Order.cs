@@ -13,6 +13,9 @@ public class Order
     public string CreatedBy { get; private set; }
     public OrderStatus Status { get; private set; }
 
+    public byte[] RowVersion { get; private set; }
+
+
     private Order() { } // Required by EF Core
 
     public Order(string productName, decimal price, string createdBy)
@@ -33,13 +36,17 @@ public class Order
         CreatedBy = createdBy;
         Status = OrderStatus.Pending;
     }
-    public void Pay()
+    public void Pay(string paidBy)
     {
         if (Status != OrderStatus.Pending)
             throw new InvalidOperationException("Only pending orders can be paid");
 
+        if (CreatedBy != paidBy)
+            throw new InvalidOperationException("You can only pay your own order");
+
         Status = OrderStatus.Paid;
     }
+
     public void Cancel(string requestedBy)
     {
         if (CreatedBy != requestedBy)

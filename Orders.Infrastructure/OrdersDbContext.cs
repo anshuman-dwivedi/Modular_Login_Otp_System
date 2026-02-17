@@ -27,6 +27,7 @@ public class OrdersDbContext : DbContext
 
             builder.Property(o => o.CreatedBy)
                    .IsRequired();
+            builder.Property(o => o.RowVersion).IsRowVersion();
         });
     }
 }
