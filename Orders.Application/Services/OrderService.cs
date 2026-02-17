@@ -1,8 +1,9 @@
-﻿using Orders.Application.Interfaces;
+﻿using OrderFlow.SharedKernel.Interfaces;
+using Orders.Application.Interfaces;
 using Orders.Domain;
-using OrderFlow.SharedKernel.Interfaces;
 namespace Orders.Application.Services;
 using Microsoft.EntityFrameworkCore;
+using Orders.Application.Exceptions;
 
 public class OrderService : IOrderService
 {
@@ -31,20 +32,39 @@ public class OrderService : IOrderService
     public async Task PayOrderAsync(Guid orderId)
     {
         var order = await _orderRepository.GetByIdAsync(orderId) ?? throw new Exception("Order not found");
-        order.Pay();
-        await _orderRepository.UpdateAsync(order);
+        var currentUser = _currentUserService.PhoneNumber
+                          ?? throw new UnauthorizedException("User not authenticated");
+
+        order.Pay(currentUser);
+        try
+        {
+            await _orderRepository.UpdateAsync(order);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConcurrencyException("Order was modified by another user.");
+        }
+
     }
     public async Task CancelOrderAsync(Guid orderId)
     {
         var order = await _orderRepository.GetByIdAsync(orderId)
-                    ?? throw new Exception("Order not found");
+                    ?? throw new NotFoundException("Order not found");
 
         var currentUser = _currentUserService.PhoneNumber
-                          ?? throw new Exception("User not authenticated");
+                          ?? throw new UnauthorizedException("User not authenticated");
 
         order.Cancel(currentUser);
 
-        await _orderRepository.UpdateAsync(order);
+        try
+{
+            await _orderRepository.UpdateAsync(order);
+        }
+catch (DbUpdateConcurrencyException)
+{
+            throw new ConcurrencyException("Order was modified by another user.");
+        }
+
     }
     public async Task<PagedResult<Order>> GetPagedAsync(int page, int pageSize)
     {
