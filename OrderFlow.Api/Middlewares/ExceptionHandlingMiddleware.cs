@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using Orders.Application.Exceptions;
+using System.Net;
 using System.Text.Json;
 
 namespace OrderFlow.Api.Middlewares;
@@ -24,7 +25,15 @@ public class ExceptionHandlingMiddleware
         {
             _logger.LogError(ex, "Unhandled exception occurred");
 
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+            if (ex is AppException appEx)
+            {
+                context.Response.StatusCode = appEx.StatusCode;
+            }
+            else
+            {
+                context.Response.StatusCode = 500;
+            }
+
             context.Response.ContentType = "application/json";
 
             var response = new

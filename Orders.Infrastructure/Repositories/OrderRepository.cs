@@ -24,4 +24,20 @@ public class OrderRepository : IOrderRepository
     {
         return await _context.Orders.ToListAsync();
     }
+    public async Task<Order?> GetByIdAsync(Guid id)
+    {
+        return await _context.Orders.FindAsync(id);
+    }
+
+    public async Task UpdateAsync(Order order)
+    {
+        _context.Orders.Update(order);
+        await _context.SaveChangesAsync();
+    }
+    public IQueryable<Order> GetQueryable()
+    {
+        return _context.Orders.AsQueryable();
+    }
+
+
 }
