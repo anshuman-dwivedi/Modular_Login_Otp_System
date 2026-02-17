@@ -18,6 +18,7 @@ public static class OrdersModuleExtensions
                 configuration.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<OrderService>();
 
         return services;
